@@ -6,9 +6,14 @@ use App\Http\Controllers\Vendedor\ProductoController;
 use App\Http\Controllers\Comprador\CatalogoController;
 use App\Http\Controllers\Admin\UsuarioController;
 
-Route::get('/', function () {
+/*Route::get('/', function () {
     return view('welcome');
+})->name('inicio');*/
+
+Route::get('/', function () {
+    return redirect()->route('login');
 })->name('inicio');
+
 
 Route::middleware('guest')->group(function () {
 
