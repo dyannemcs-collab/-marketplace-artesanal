@@ -3,48 +3,63 @@
 namespace App\Http\Controllers\Comprador;
 
 use App\Http\Controllers\Controller;
+use App\Models\Producto;
+use App\Models\Solicitud;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class CatalogoController extends Controller
 {
+   
     public function index(): View
     {
-        // Productos estáticos: no consultamos MySQL
-        $productos = [
-            [
-                'id' => 1,
-                'nombre' => 'Collar artesanal',
-                'categoria' => 'Joyería',
-                'precio' => 35.00,
-                'artesano' => 'Artesanías del Perú',
-            ],
-            [
-                'id' => 2,
-                'nombre' => 'Bolso tejido a mano',
-                'categoria' => 'Textiles',
-                'precio' => 85.00,
-                'artesano' => 'Manos Creativas',
-            ],
-            [
-                'id' => 3,
-                'nombre' => 'Jarrón de cerámica',
-                'categoria' => 'Cerámica',
-                'precio' => 60.00,
-                'artesano' => 'Arte Amazónico',
-            ],
-        ];
+        $productos = Producto::with('artesano')->latest()->get();
 
         return view('comprador.catalogo.index', compact('productos'));
     }
 
+    
     public function create(): View
     {
-        $productos = [
-            'Collar artesanal',
-            'Bolso tejido a mano',
-            'Jarrón de cerámica',
-        ];
+        $productos = Producto::where('stock', '>', 0)->get();
 
         return view('comprador.catalogo.create', compact('productos'));
     }
+
+    
+    public function store(Request $request): RedirectResponse
+    {
+        $datos = $request->validate([
+            'producto_id' => 'required|exists:productos,id',
+            'cantidad' => 'required|integer|min:1',
+            'detalle' => 'nullable|string|max:500',
+        ]);
+
+        Solicitud::create([
+            'user_id' => auth()->id(),
+            'producto_id' => $datos['producto_id'],
+            'cantidad' => $datos['cantidad'],
+            'detalle' => $datos['detalle'] ?? '',
+            'estado' => 'Pendiente',
+        ]);
+
+        return redirect()
+            ->route('comprador.catalogo')
+            ->with('success', '¡Solicitud registrada correctamente en la base de datos!');
+    }
+   
+        /**
+     * Muestra los pedidos reales realizados por el comprador.
+     */
+    public function misPedidos(): View
+    {
+        $pedidos = Solicitud::with('producto')
+            ->where('user_id', auth()->id())
+            ->latest()
+            ->get();
+
+        return view('comprador.pedidos', compact('pedidos'));
+    }
+
 }

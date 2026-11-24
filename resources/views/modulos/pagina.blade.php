@@ -1,24 +1,16 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ $titulo }} - ArteRaíz</title>
-</head>
-<body>
+@extends('layouts.app')
 
-    <h1>ArteRaíz</h1>
+@section('titulo', ($titulo ?? 'Módulo') . ' - ArteRaíz')
 
-    <h2>{{ $titulo }}</h2>
+@section('contenido')
+<section class="bienvenida">
+    <h1>{{ $titulo ?? 'Módulo en desarrollo' }}</h1>
+    <p>Este módulo forma parte del plan de expansión de ArteRaíz y se encuentra en implementación progresiva.</p>
 
-    <p>
-        Este módulo está en desarrollo.
-        Próximamente tendrá formularios y tablas de ejemplo.
-    </p>
-
-    <a href="{{ route('dashboard') }}">
-        Volver a mi panel
-    </a>
-
-</body>
-</html>
+    <div style="margin-top: 20px;">
+        <a href="{{ route('dashboard') }}" class="boton" style="text-decoration: none;">
+            Volver a mi panel
+        </a>
+    </div>
+</section>
+@endsection

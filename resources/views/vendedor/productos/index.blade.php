@@ -1,4 +1,3 @@
-
 @extends('layouts.app')
 
 @section('titulo', 'Mis productos - ArteRaíz')
@@ -9,19 +8,21 @@
 
     <h1>Mis productos artesanales</h1>
 
-    <p>
-        Gestiona los productos de tu tienda.
-        Los datos mostrados son de ejemplo.
-    </p>
+    <p>Gestiona el inventario real de los productos publicados en tu tienda.</p>
 
-    <a href="{{ route('vendedor.productos.crear') }}"
-       class="boton">
+    @if (session('success'))
+        <div class="alerta-exito" style="color: #065f46; background: #d1fae5; border: 1px solid #34d399; padding: 12px; border-radius: 6px; margin-bottom: 15px;">
+            {{ session('success') }}
+        </div>
+    @endif
+
+    <a href="{{ route('vendedor.productos.crear') }}" class="boton">
         + Registrar producto
     </a>
 
 </section>
 
-<div style="overflow-x: auto;">
+<div style="overflow-x: auto; margin-top: 20px;">
 
     <table class="tabla-productos">
 
@@ -38,22 +39,28 @@
 
         <tbody>
 
-            @foreach($productos as $producto)
-
+            @forelse($productos as $producto)
                 <tr>
-                    <td>{{ $producto['id'] }}</td>
-                    <td>{{ $producto['nombre'] }}</td>
-                    <td>{{ $producto['categoria'] }}</td>
-
+                    <td>{{ $producto->id }}</td>
+                    <td>{{ $producto->nombre }}</td>
+                    <td>{{ $producto->categoria }}</td>
+                    <td>S/ {{ number_format($producto->precio, 2) }}</td>
+                    <td>{{ $producto->stock }}</td>
                     <td>
-                        S/ {{ number_format($producto['precio'], 2) }}
+                        @if($producto->stock > 0)
+                            <span style="color: #065f46; font-weight: bold;">Disponible</span>
+                        @else
+                            <span style="color: #b91c1c; font-weight: bold;">Agotado</span>
+                        @endif
                     </td>
-
-                    <td>{{ $producto['stock'] }}</td>
-                    <td>{{ $producto['estado'] }}</td>
                 </tr>
-
-            @endforeach
+            @empty
+                <tr>
+                    <td colspan="6" style="text-align: center; padding: 20px;">
+                        Aún no tienes productos registrados. Haz clic en <strong>+ Registrar producto</strong> para agregar el primero.
+                    </td>
+                </tr>
+            @endforelse
 
         </tbody>
 
