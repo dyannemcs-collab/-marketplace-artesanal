@@ -1,33 +1,34 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Vendedor - ArteRaíz</title>
-</head>
-<body>
+@extends('layouts.app')
 
-    <h1>ArteRaíz - Panel del Vendedor</h1>
+@section('titulo', 'Panel del Vendedor - ArteRaíz')
 
-    <h2>Bienvenido, {{ auth()->user()->name }}</h2>
+@section('contenido')
 
-    <nav>
-        <a href="{{ route('inicio') }}">Inicio</a> |
-        <a href="{{ route('vendedor.tienda') }}">Mi tienda</a> |
-        <a href="{{ route('vendedor.productos') }}">Mis productos</a> |
-        <a href="{{ route('vendedor.pedidos') }}">Pedidos</a> |
-        <a href="{{ route('vendedor.metricas') }}">Métricas</a>
-    </nav>
+<section class="bienvenida">
+    <h1>¡Bienvenido, {{ auth()->user()->name }}!</h1>
+    <p>Gestiona tu tienda, publica tus productos artesanales y revisa los pedidos de tus clientes.</p>
+</section>
 
-    <hr>
+<section class="tarjetas">
 
-    <h3>Administración de tienda</h3>
-    <p>Gestiona tu emprendimiento artesanal desde aquí.</p>
+    <div class="tarjeta">
+        <h3>🧺 Mis productos</h3>
+        <p>Consulta y administra el inventario de tus artesanías publicadas.</p>
+        <a href="{{ route('vendedor.productos') }}" class="boton">Ver productos</a>
+    </div>
 
-    <form method="POST" action="{{ route('logout') }}">
-        @csrf
-        <button type="submit">Cerrar sesión</button>
-    </form>
+    <div class="tarjeta">
+        <h3>➕ Registrar producto</h3>
+        <p>Publica una nueva pieza artesanal en el catálogo de ArteRaíz.</p>
+        <a href="{{ route('vendedor.productos.crear') }}" class="boton">Nuevo producto</a>
+    </div>
 
-</body>
-</html>
+    <div class="tarjeta">
+        <h3>📦 Pedidos recibidos</h3>
+        <p>Revisa las solicitudes y compras realizadas por los clientes.</p>
+        <a href="{{ route('vendedor.pedidos') }}" class="boton">Ver pedidos</a>
+    </div>
+
+</section>
+
+@endsection

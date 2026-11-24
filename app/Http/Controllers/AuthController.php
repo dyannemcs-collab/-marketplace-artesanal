@@ -10,50 +10,41 @@ use Illuminate\Validation\Rules\Password;
 
 class AuthController extends Controller
 {
-    
     public function mostrarRegistro()
     {
         return view('auth.registro');
     }
 
-    // Registrar 
     public function registrar(Request $request)
     {
         $datos = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'email' => [
-                'required',
-                'email',
-                'max:255',
-                'unique:users,email'
-            ],
-            'password' => [
-                'required',
-                'confirmed',
-                Password::min(8)
-            ],
+            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'rol' => ['required', 'in:comprador,vendedor'],
+            'password' => ['required', 'confirmed', Password::min(8)],
         ]);
 
-        $usuario = User::create([
-            'name' => $datos['name'],
-            'email' => $datos['email'],
-            'password' => Hash::make($datos['password']),
-        ]);
+        $usuario = new User();
+        $usuario->name = $datos['name'];
+        $usuario->email = $datos['email'];
+        $usuario->rol = $datos['rol'];
+        $usuario->password = Hash::make($datos['password']);
+        $usuario->save();
 
         Auth::login($usuario);
 
         $request->session()->regenerate();
 
-        return redirect()->route('dashboard');
+        return $usuario->rol === 'vendedor'
+            ? redirect()->route('vendedor.dashboard')
+            : redirect()->route('comprador.dashboard');
     }
 
-    
     public function mostrarLogin()
     {
         return view('auth.login');
     }
 
-   
     public function login(Request $request)
     {
         $credenciales = $request->validate([
@@ -64,19 +55,14 @@ class AuthController extends Controller
         if (Auth::attempt($credenciales)) {
             $request->session()->regenerate();
 
-            return redirect()->intended(
-                route('dashboard')
-            );
+            return redirect()->intended(route('dashboard'));
         }
 
         return back()
-            ->withErrors([
-                'email' => 'Credenciales incorrectas.'
-            ])
+            ->withErrors(['email' => 'Credenciales incorrectas.'])
             ->onlyInput('email');
     }
 
-    
     public function logout(Request $request)
     {
         Auth::logout();

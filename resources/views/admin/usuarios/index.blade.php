@@ -5,6 +5,7 @@
 
 @section('contenido')
 
+
 <section class="bienvenida">
 
     <h1>Gestión de usuarios</h1>

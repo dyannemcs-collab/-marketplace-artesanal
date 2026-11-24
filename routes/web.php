@@ -6,14 +6,9 @@ use App\Http\Controllers\Vendedor\ProductoController;
 use App\Http\Controllers\Comprador\CatalogoController;
 use App\Http\Controllers\Admin\UsuarioController;
 
-/*Route::get('/', function () {
-    return view('welcome');
-})->name('inicio');*/
-
 Route::get('/', function () {
     return redirect()->route('login');
 })->name('inicio');
-
 
 Route::middleware('guest')->group(function () {
 
@@ -66,17 +61,19 @@ Route::middleware('auth')->group(function () {
             CatalogoController::class, 'create'
         ])->name('comprador.solicitud');
 
+        Route::post('/comprador/solicitud', [
+            CatalogoController::class, 'store'
+        ])->name('comprador.solicitud.guardar');
+
         Route::get('/comprador/carrito', function () {
             return view('modulos.pagina', [
                 'titulo' => 'Mi carrito'
             ]);
         })->name('comprador.carrito');
 
-        Route::get('/comprador/pedidos', function () {
-            return view('modulos.pagina', [
-                'titulo' => 'Mis pedidos'
-            ]);
-        })->name('comprador.pedidos');
+        Route::get('/comprador/pedidos', [
+            CatalogoController::class, 'misPedidos'
+        ])->name('comprador.pedidos');
 
     });
 
@@ -100,11 +97,17 @@ Route::middleware('auth')->group(function () {
             ProductoController::class, 'create'
         ])->name('vendedor.productos.crear');
 
-        Route::get('/vendedor/pedidos', function () {
-            return view('modulos.pagina', [
-                'titulo' => 'Pedidos recibidos'
-            ]);
-        })->name('vendedor.pedidos');
+        Route::post('/vendedor/productos', [
+            ProductoController::class, 'store'
+        ])->name('vendedor.productos.guardar');
+
+        Route::get('/vendedor/pedidos', [
+            ProductoController::class, 'pedidosRecibidos'
+        ])->name('vendedor.pedidos');
+
+        Route::post('/vendedor/pedidos/{id}/estado', [
+            ProductoController::class, 'actualizarEstadoPedido'
+        ])->name('vendedor.pedidos.estado');
 
         Route::get('/vendedor/metricas', function () {
             return view('modulos.pagina', [
@@ -127,6 +130,10 @@ Route::middleware('auth')->group(function () {
         Route::get('/admin/usuarios/crear', [
             UsuarioController::class, 'create'
         ])->name('admin.usuarios.crear');
+
+        Route::post('/admin/usuarios', [
+            UsuarioController::class, 'store'
+        ])->name('admin.usuarios.guardar');
 
         Route::get('/admin/categorias', function () {
             return view('modulos.pagina', [

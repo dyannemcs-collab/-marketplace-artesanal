@@ -1,9 +1,10 @@
 
 @extends('layouts.app')
 
-@section('titulo', 'Nuevo usuario - ArteRaíz')
+@section('titulo', 'Crear cuenta - ArteRaíz')
 
 @section('contenido')
+    <!-- Aquí va el formulario o tabla con las mismas clases CSS de login -->
 
 <section class="bienvenida">
 

@@ -3,38 +3,19 @@
 namespace App\Http\Controllers\Vendedor;
 
 use App\Http\Controllers\Controller;
+use App\Models\Producto;
+use App\Models\Solicitud;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class ProductoController extends Controller
 {
     public function index(): View
     {
-        $productos = [
-            [
-                'id' => 1,
-                'nombre' => 'Collar artesanal',
-                'categoria' => 'Joyería',
-                'precio' => 35.00,
-                'stock' => 12,
-                'estado' => 'Disponible',
-            ],
-            [
-                'id' => 2,
-                'nombre' => 'Bolso tejido a mano',
-                'categoria' => 'Textiles',
-                'precio' => 85.00,
-                'stock' => 5,
-                'estado' => 'Disponible',
-            ],
-            [
-                'id' => 3,
-                'nombre' => 'Jarrón de cerámica',
-                'categoria' => 'Cerámica',
-                'precio' => 60.00,
-                'stock' => 0,
-                'estado' => 'Agotado',
-            ],
-        ];
+        $productos = Producto::where('user_id', auth()->id())
+            ->latest()
+            ->get();
 
         return view('vendedor.productos.index', compact('productos'));
     }
@@ -50,5 +31,63 @@ class ProductoController extends Controller
         ];
 
         return view('vendedor.productos.create', compact('categorias'));
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $datos = $request->validate([
+            'nombre' => 'required|string|min:3|max:120',
+            'categoria' => 'required|string|max:60',
+            'precio' => 'required|numeric|min:1',
+            'stock' => 'required|integer|min:0',
+            'descripcion' => 'nullable|string|max:500',
+        ], [
+            'nombre.required' => 'El nombre del producto es obligatorio.',
+            'nombre.min' => 'El nombre debe tener al menos 3 caracteres.',
+            'categoria.required' => 'Selecciona una categoría.',
+            'precio.required' => 'Ingresa un precio válido.',
+            'precio.min' => 'El precio debe ser mayor a 0.',
+            'stock.required' => 'Indica el stock disponible.',
+        ]);
+
+        Producto::create([
+            'nombre' => $datos['nombre'],
+            'categoria' => $datos['categoria'],
+            'precio' => $datos['precio'],
+            'stock' => $datos['stock'],
+            'descripcion' => $datos['descripcion'] ?? '',
+            'user_id' => auth()->id(),
+        ]);
+
+        return redirect()
+            ->route('vendedor.productos')
+            ->with('success', '¡Producto artesanal registrado correctamente!');
+    }
+
+    public function pedidosRecibidos(): View
+    {
+        $pedidos = Solicitud::with(['producto', 'comprador'])
+            ->whereHas('producto', function ($query) {
+                $query->where('user_id', auth()->id());
+            })
+            ->latest()
+            ->get();
+
+        return view('vendedor.pedidos', compact('pedidos'));
+    }
+
+    public function actualizarEstadoPedido(Request $request, $id): RedirectResponse
+    {
+        $request->validate([
+            'estado' => 'required|in:Pendiente,Enviado,Entregado',
+        ]);
+
+        $pedido = Solicitud::findOrFail($id);
+        $pedido->estado = $request->estado;
+        $pedido->save();
+
+        return redirect()
+            ->route('vendedor.pedidos')
+            ->with('success', 'Estado del pedido actualizado correctamente.');
     }
 }
