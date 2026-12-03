@@ -13,6 +13,7 @@ class Producto extends Model
         'precio',
         'stock',
         'descripcion',
+        'imagen',
         'user_id',
     ];
 

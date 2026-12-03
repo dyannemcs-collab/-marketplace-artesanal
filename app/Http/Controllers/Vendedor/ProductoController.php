@@ -41,6 +41,7 @@ class ProductoController extends Controller
             'precio' => 'required|numeric|min:1',
             'stock' => 'required|integer|min:0',
             'descripcion' => 'nullable|string|max:500',
+            'imagen' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ], [
             'nombre.required' => 'El nombre del producto es obligatorio.',
             'nombre.min' => 'El nombre debe tener al menos 3 caracteres.',
@@ -48,7 +49,17 @@ class ProductoController extends Controller
             'precio.required' => 'Ingresa un precio válido.',
             'precio.min' => 'El precio debe ser mayor a 0.',
             'stock.required' => 'Indica el stock disponible.',
+            'imagen.image' => 'El archivo debe ser una imagen válida (JPG, PNG o WEBP).',
+            'imagen.max' => 'La imagen no debe superar los 2 MB.',
         ]);
+
+        $rutaImagen = null;
+        if ($request->hasFile('imagen')) {
+            $archivo = $request->file('imagen');
+            $nombreArchivo = time() . '_' . $archivo->getClientOriginalName();
+            $archivo->move(public_path('imagenes/productos'), $nombreArchivo);
+            $rutaImagen = 'imagenes/productos/' . $nombreArchivo;
+        }
 
         Producto::create([
             'nombre' => $datos['nombre'],
@@ -56,6 +67,7 @@ class ProductoController extends Controller
             'precio' => $datos['precio'],
             'stock' => $datos['stock'],
             'descripcion' => $datos['descripcion'] ?? '',
+            'imagen' => $rutaImagen,
             'user_id' => auth()->id(),
         ]);
 
@@ -89,5 +101,28 @@ class ProductoController extends Controller
         return redirect()
             ->route('vendedor.pedidos')
             ->with('success', 'Estado del pedido actualizado correctamente.');
+    }
+
+    public function miTienda(): View
+    {
+        $vendedor = auth()->user();
+        $totalProductos = Producto::where('user_id', $vendedor->id)->count();
+        $stockTotal = Producto::where('user_id', $vendedor->id)->sum('stock');
+        $pedidosRecibidos = Solicitud::whereHas('producto', function ($query) use ($vendedor) {
+            $query->where('user_id', $vendedor->id);
+        })->count();
+
+        $ultimosProductos = Producto::where('user_id', $vendedor->id)
+            ->latest()
+            ->take(3)
+            ->get();
+
+        return view('vendedor.tienda', compact(
+            'vendedor',
+            'totalProductos',
+            'stockTotal',
+            'pedidosRecibidos',
+            'ultimosProductos'
+        ));
     }
 }

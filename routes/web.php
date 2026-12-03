@@ -83,11 +83,10 @@ Route::middleware('auth')->group(function () {
             return view('dashboards.vendedor');
         })->name('vendedor.dashboard');
 
-        Route::get('/vendedor/tienda', function () {
-            return view('modulos.pagina', [
-                'titulo' => 'Mi tienda'
-            ]);
-        })->name('vendedor.tienda');
+        Route::get('/vendedor/tienda', [
+            ProductoController::class, 'miTienda'
+        ])->name('vendedor.tienda');
+
 
         Route::get('/vendedor/productos', [
             ProductoController::class, 'index'

@@ -30,8 +30,8 @@ CREATE TABLE IF NOT EXISTS `cache` (
 
 -- Volcando datos para la tabla marketplace_artesanal.cache: ~2 rows (aproximadamente)
 INSERT INTO `cache` (`key`, `value`, `expiration`) VALUES
-	('laravel-cache-5c785c036466adea360111aa28563bfd556b5fba', 'i:2;', 1795532607),
-	('laravel-cache-5c785c036466adea360111aa28563bfd556b5fba:timer', 'i:1795532607;', 1795532607);
+	('laravel-cache-5c785c036466adea360111aa28563bfd556b5fba', 'i:1;', 1796326615),
+	('laravel-cache-5c785c036466adea360111aa28563bfd556b5fba:timer', 'i:1796326615;', 1796326615);
 
 -- Volcando estructura para tabla marketplace_artesanal.cache_locks
 CREATE TABLE IF NOT EXISTS `cache_locks` (
@@ -98,9 +98,9 @@ CREATE TABLE IF NOT EXISTS `migrations` (
   `migration` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
   `batch` int(11) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Volcando datos para la tabla marketplace_artesanal.migrations: ~7 rows (aproximadamente)
+-- Volcando datos para la tabla marketplace_artesanal.migrations: ~8 rows (aproximadamente)
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES
 	(1, '0001_01_01_000000_create_users_table', 1),
 	(2, '0001_01_01_000001_create_cache_table', 1),
@@ -108,7 +108,8 @@ INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES
 	(4, '2026_11_10_215843_add_rol_to_users_table', 2),
 	(5, '2026_11_10_221532_corregir_campo_rol_users', 3),
 	(6, '2026_11_17_225355_create_productos_table', 4),
-	(7, '2026_11_17_225356_create_solicituds_table', 4);
+	(7, '2026_11_17_225356_create_solicituds_table', 4),
+	(8, '2026_11_24_163024_add_imagen_to_productos_table', 5);
 
 -- Volcando estructura para tabla marketplace_artesanal.password_reset_tokens
 CREATE TABLE IF NOT EXISTS `password_reset_tokens` (
@@ -128,17 +129,21 @@ CREATE TABLE IF NOT EXISTS `productos` (
   `precio` decimal(8,2) NOT NULL,
   `stock` int(11) NOT NULL DEFAULT '10',
   `descripcion` text COLLATE utf8mb4_unicode_ci,
+  `imagen` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `user_id` bigint(20) unsigned NOT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `productos_user_id_foreign` (`user_id`),
   CONSTRAINT `productos_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Volcando datos para la tabla marketplace_artesanal.productos: ~1 rows (aproximadamente)
-INSERT INTO `productos` (`id`, `nombre`, `categoria`, `precio`, `stock`, `descripcion`, `user_id`, `created_at`, `updated_at`) VALUES
-	(1, 'tejido artesanal', 'Joyería', 10.00, 20, 'hilo nylon y huallruro', 12, '2026-11-24 20:04:21', '2026-11-24 20:04:21');
+-- Volcando datos para la tabla marketplace_artesanal.productos: ~4 rows (aproximadamente)
+INSERT INTO `productos` (`id`, `nombre`, `categoria`, `precio`, `stock`, `descripcion`, `imagen`, `user_id`, `created_at`, `updated_at`) VALUES
+	(1, 'tejido artesanal', 'Joyería', 10.00, 20, 'hilo nylon y huallruro', NULL, 12, '2026-11-24 20:04:21', '2026-11-24 20:04:21'),
+	(2, 'atrapasueños', 'Decoración', 15.00, 20, 'En base a macramé y de  gama blanca', NULL, 12, '2026-11-24 21:24:59', '2026-11-24 21:24:59'),
+	(3, 'Pulseras tejidas', 'Joyería', 5.00, 45, 'varios diseños y de distintos colores', NULL, 12, '2026-11-24 21:27:42', '2026-11-24 21:27:42'),
+	(4, 'Jarrón de cerámica', 'Cerámica', 15.90, 100, 'Resistentes  ideales para romantizar tu hogar', 'imagenes/productos/1796326209_Captura de pantalla 2026-12-03 142850.png', 12, '2026-12-04 00:30:09', '2026-12-04 00:30:09');
 
 -- Volcando estructura para tabla marketplace_artesanal.sessions
 CREATE TABLE IF NOT EXISTS `sessions` (
@@ -153,11 +158,9 @@ CREATE TABLE IF NOT EXISTS `sessions` (
   KEY `sessions_last_activity_index` (`last_activity`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Volcando datos para la tabla marketplace_artesanal.sessions: ~3 rows (aproximadamente)
+-- Volcando datos para la tabla marketplace_artesanal.sessions: ~1 rows (aproximadamente)
 INSERT INTO `sessions` (`id`, `user_id`, `ip_address`, `user_agent`, `payload`, `last_activity`) VALUES
-	('2LjCTtnEMh4z7qIbJMbSvHOpgFM9GJTm0l8XHWWU', 9, '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36', 'eyJfdG9rZW4iOiJOUmtTZ3gwQVZjMkdsS3Z4c2lZWlBOblpaSkt4a1VqZXJybkdIWXBaIiwiX2ZsYXNoIjp7Im9sZCI6W10sIm5ldyI6W119LCJfcHJldmlvdXMiOnsidXJsIjoiaHR0cDpcL1wvMTI3LjAuMC4xOjgwMDBcL2NvbXByYWRvclwvY2F0YWxvZ28iLCJyb3V0ZSI6ImNvbXByYWRvci5jYXRhbG9nbyJ9LCJsb2dpbl93ZWJfNTliYTM2YWRkYzJiMmY5NDAxNTgwZjAxNGM3ZjU4ZWE0ZTMwOTg5ZCI6OSwicGFzc3dvcmRfaGFzaF93ZWIiOiIyMTVlNTM1NGQ1ZTIwZWUzMDk3NTc2NDIzNzFjNjAzZjI3YWFjM2U4Zjg4YmQ3NTE1NWZlMGY1YzkxYmM0ZmExIn0=', 1794958154),
-	('HetFCcEGWpGv6vBy74gpKT19NL9rNNssc4h9WzJG', 5, '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36', 'eyJfdG9rZW4iOiJPbElESUtQUDhBMVUzdXhsUEREUDI5Q1BtMXRjN0l3Y1JTZUU0VHdQIiwiX3ByZXZpb3VzIjp7InVybCI6Imh0dHA6XC9cLzEyNy4wLjAuMTo4MDAwXC9yZWdpc3RybyIsInJvdXRlIjoicmVnaXN0ZXIifSwiX2ZsYXNoIjp7Im9sZCI6W10sIm5ldyI6W119LCJsb2dpbl93ZWJfNTliYTM2YWRkYzJiMmY5NDAxNTgwZjAxNGM3ZjU4ZWE0ZTMwOTg5ZCI6NSwicGFzc3dvcmRfaGFzaF93ZWIiOiJiMDNlYjM1MzViMWJjYTdkYTYwOGRiYjEyOGI3YmQ5ZDA5ZjRjNWQ3ZGFjMzE0YjBmMTVlOWM3YzlhNDA5NDUzIn0=', 1794954372),
-	('OGQXiLhAKHt5z8GX5LDJews2RMapD9fpuplqtMnK', 13, '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'eyJfdG9rZW4iOiJKdjRjRkVtbG5WdjZpRUY2WXQ1ZVo4bHlwUHMzN2tRWDgxdUZ0UEYzIiwiX2ZsYXNoIjp7Im9sZCI6W10sIm5ldyI6W119LCJfcHJldmlvdXMiOnsidXJsIjoiaHR0cDpcL1wvMTI3LjAuMC4xOjgwMDBcL2NvbXByYWRvclwvY2F0YWxvZ28iLCJyb3V0ZSI6ImNvbXByYWRvci5jYXRhbG9nbyJ9LCJsb2dpbl93ZWJfNTliYTM2YWRkYzJiMmY5NDAxNTgwZjAxNGM3ZjU4ZWE0ZTMwOTg5ZCI6MTMsInBhc3N3b3JkX2hhc2hfd2ViIjoiOGY5ZGNlOTYzZmM1OGNlZTU0M2U3Yzc3ZDQ0YmZlNjliYWMzMWE0MTdkZDQ0YzY0OTMwNWJhYWY4YjZlZDk2ZiJ9', 1795535154);
+	('od1ViPhqyBn1Ge6ygljyOl1WosvBhRiwabyaiHOU', 12, '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'eyJfdG9rZW4iOiJ4eGNBYm9QMFVSRk9USktwSWlLT0ZCUUN0QWE0czJvSmJBRXczVmw1IiwiX2ZsYXNoIjp7Im9sZCI6W10sIm5ldyI6W119LCJfcHJldmlvdXMiOnsidXJsIjoiaHR0cDpcL1wvMTI3LjAuMC4xOjgwMDBcL3ZlbmRlZG9yXC90aWVuZGEiLCJyb3V0ZSI6InZlbmRlZG9yLnRpZW5kYSJ9LCJsb2dpbl93ZWJfNTliYTM2YWRkYzJiMmY5NDAxNTgwZjAxNGM3ZjU4ZWE0ZTMwOTg5ZCI6MTIsInBhc3N3b3JkX2hhc2hfd2ViIjoiMDUyMDYyYTUzZDllNTljZmViZjgwNzU4ODc2OWNhZDMzYjM0M2ViOTBjZTNhNDA5OTBkYjQzOGViNDIwYTlkNiJ9', 1796326584);
 
 -- Volcando estructura para tabla marketplace_artesanal.solicituds
 CREATE TABLE IF NOT EXISTS `solicituds` (
@@ -174,11 +177,12 @@ CREATE TABLE IF NOT EXISTS `solicituds` (
   KEY `solicituds_producto_id_foreign` (`producto_id`),
   CONSTRAINT `solicituds_producto_id_foreign` FOREIGN KEY (`producto_id`) REFERENCES `productos` (`id`) ON DELETE CASCADE,
   CONSTRAINT `solicituds_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Volcando datos para la tabla marketplace_artesanal.solicituds: ~1 rows (aproximadamente)
+-- Volcando datos para la tabla marketplace_artesanal.solicituds: ~2 rows (aproximadamente)
 INSERT INTO `solicituds` (`id`, `user_id`, `producto_id`, `cantidad`, `detalle`, `estado`, `created_at`, `updated_at`) VALUES
-	(1, 13, 1, 2, 'Miraflores la esperanza', 'Pendiente', '2026-11-24 20:45:43', '2026-11-24 20:45:43');
+	(1, 13, 1, 2, 'Miraflores la esperanza', 'Enviado', '2026-11-24 20:45:43', '2026-12-04 00:30:57'),
+	(2, 13, 4, 10, 'urb. Miraflores la esperanza', 'Pendiente', '2026-12-04 00:32:37', '2026-12-04 00:32:37');
 
 -- Volcando estructura para tabla marketplace_artesanal.users
 CREATE TABLE IF NOT EXISTS `users` (

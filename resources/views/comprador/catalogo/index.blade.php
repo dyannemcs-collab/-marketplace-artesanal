@@ -3,9 +3,7 @@
 @section('titulo', 'Catálogo - ArteRaíz')
 
 @section('contenido')
-
 <section class="bienvenida">
-
     <h1>Catálogo de productos artesanales</h1>
     <p>Descubre productos reales elaborados por artesanos y emprendedores.</p>
 
@@ -15,50 +13,42 @@
         </div>
     @endif
 
-    <a href="{{ route('comprador.solicitud') }}" class="boton">
-        Realizar solicitud de compra
-    </a>
-
+    <a href="{{ route('comprador.solicitud') }}" class="boton">Realizar solicitud de compra</a>
 </section>
 
-<div style="overflow-x: auto; margin-top: 20px;">
+<section class="tarjetas" style="margin-top: 20px;">
+    @forelse($productos as $producto)
+        <div class="tarjeta" style="display: flex; flex-direction: column; justify-content: space-between;">
+            <div>
+                @if($producto->imagen)
+                    <img src="{{ asset($producto->imagen) }}" alt="{{ $producto->nombre }}" style="width: 100%; height: 180px; object-fit: cover; border-radius: 8px; margin-bottom: 12px;">
+                @else
+                    <div style="width: 100%; height: 180px; background: #e5e7eb; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #6b7280; margin-bottom: 12px;">
+                        🌿 Sin imagen referencial
+                    </div>
+                @endif
 
-    <table class="tabla-productos" style="width: 100%; border-collapse: collapse; background: #fff; border-radius: 8px; overflow: hidden;">
+                <span style="font-size: 0.8rem; background: #e6f4ea; color: #2f5d3a; padding: 3px 8px; border-radius: 12px; font-weight: bold;">
+                    {{ $producto->categoria }}
+                </span>
+                <h3 style="margin: 8px 0 4px 0;">{{ $producto->nombre }}</h3>
+                <p style="font-size: 0.9rem; color: #4b5563;">{{ $producto->descripcion ?: 'Producto artesanal hecho a mano.' }}</p>
+            </div>
 
-        <thead>
-            <tr style="background-color: #2f5d3a; color: #ffffff; text-align: left;">
-                <th style="padding: 12px;">ID</th>
-                <th style="padding: 12px;">Producto</th>
-                <th style="padding: 12px;">Categoría</th>
-                <th style="padding: 12px;">Precio</th>
-                <th style="padding: 12px;">Stock</th>
-                <th style="padding: 12px;">Artesano</th>
-            </tr>
-        </thead>
-
-        <tbody>
-
-            @forelse($productos as $producto)
-                <tr style="border-bottom: 1px solid #e5e7eb;">
-                    <td style="padding: 12px;">{{ $producto->id }}</td>
-                    <td style="padding: 12px;"><strong>{{ $producto->nombre }}</strong></td>
-                    <td style="padding: 12px;">{{ $producto->categoria }}</td>
-                    <td style="padding: 12px;">S/ {{ number_format($producto->precio, 2) }}</td>
-                    <td style="padding: 12px;">{{ $producto->stock }}</td>
-                    <td style="padding: 12px;">{{ $producto->artesano->name ?? 'Artesano ArteRaíz' }}</td>
-                </tr>
-            @empty
-                <tr>
-                    <td colspan="6" style="text-align: center; padding: 20px;">
-                        Aún no hay productos publicados en el catálogo. Inicia sesión como <strong>Vendedor</strong> para registrar productos.
-                    </td>
-                </tr>
-            @endforelse
-
-        </tbody>
-
-    </table>
-
-</div>
-
+            <div style="margin-top: 12px; border-top: 1px solid #f3f4f6; padding-top: 10px;">
+                <p style="margin: 0; font-size: 1.1rem; font-weight: bold; color: #2f5d3a;">S/ {{ number_format($producto->precio, 2) }}</p>
+                <p style="margin: 4px 0 10px 0; font-size: 0.85rem; color: #6b7280;">
+                    Artesano: {{ $producto->artesano->name ?? 'ArteRaíz' }} | Stock: {{ $producto->stock }}
+                </p>
+                <a href="{{ route('comprador.solicitud') }}" class="boton" style="display: block; text-align: center; text-decoration: none;">
+                    Solicitar compra
+                </a>
+            </div>
+        </div>
+    @empty
+        <div class="tarjeta">
+            <p>Aún no hay productos publicados en el catálogo.</p>
+        </div>
+    @endforelse
+</section>
 @endsection
